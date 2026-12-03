@@ -493,13 +493,13 @@ QCoro::Task<> LauncherCore::beginLogin(LoginInformation &info)
         auth = co_await m_squareEnixLogin->login(&info);
     }
 
+    // If we expect an auth ticket, don't continue if missing
+    if (!info.profile->config()->isBenchmark() && auth == std::nullopt) {
+        co_return;
+    }
+
     const auto assetUpdater = new AssetUpdater(*info.profile, *this, this);
     if (co_await assetUpdater->update()) {
-        // If we expect an auth ticket, don't continue if missing
-        if (!info.profile->config()->isBenchmark() && auth == std::nullopt) {
-            co_return;
-        }
-
         Q_EMIT stageChanged(i18n("Launching game..."));
 
         m_runner->beginGameExecutable(*info.profile, auth);
