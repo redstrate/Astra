@@ -252,9 +252,11 @@ bool Patcher::processPatch(const QueuedPatch &patch)
         qDebug(ASTRA_PATCHER) << "Installing" << patch.path;
 
         if (patch.length != f.size()) {
-            f.remove();
             qCritical(ASTRA_PATCHER) << patch.path << "has the wrong size.";
             Q_EMIT m_launcher.miscError(i18n("Patch %1 is the wrong size. The downloaded patch has been discarded, please log in again.", patch.name));
+            if (!f.remove()) {
+                qCritical(ASTRA_PATCHER) << "Invalid patch" << patch.path << "could not be removed:" << f.errorString() << "it needs to be dealt with manually";
+            }
             return false;
         }
 
@@ -274,9 +276,12 @@ bool Patcher::processPatch(const QueuedPatch &patch)
             hash.addData(block);
 
             if (QString::fromUtf8(hash.result().toHex()) != patch.hashes[i]) {
-                f.remove();
                 qCritical(ASTRA_PATCHER) << patch.path << "failed the hash check.";
                 Q_EMIT m_launcher.miscError(i18n("Patch %1 failed the hash check. The downloaded patch has been discarded, please log in again.", patch.name));
+                if (!f.remove()) {
+                    qCritical(ASTRA_PATCHER) << "Invalid patch" << patch.path << "could not be removed:" << f.errorString()
+                                             << "it needs to be dealt with manually";
+                }
                 return false;
             }
         }
