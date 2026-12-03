@@ -245,6 +245,8 @@ bool Patcher::processPatch(const QueuedPatch &patch)
         auto f = QFile(patch.path);
         if (!f.open(QIODevice::ReadOnly)) {
             qCWarning(ASTRA_PATCHER) << "Could not open" << f.fileName() << "for reading:" << f.errorString();
+            Q_EMIT m_launcher.miscError(i18n("Patch %1 could not be read. Please check the log for more details.", patch.name));
+            return false;
         }
 
         qDebug(ASTRA_PATCHER) << "Installing" << patch.path;
