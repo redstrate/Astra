@@ -14,6 +14,8 @@
 #include "profileconfig.h"
 #include "utility.h"
 
+#include <accountconfig.h>
+
 using namespace Qt::StringLiterals;
 
 Profile::Profile(const QString &key, QObject *parent)
@@ -28,6 +30,7 @@ Profile::Profile(const QString &key, QObject *parent)
     connect(m_config, &ProfileConfig::WineTypeChanged, this, &Profile::readWineInfo);
     connect(m_config, &ProfileConfig::GamePathChanged, this, &Profile::readGameVersion);
     connect(m_config, &ProfileConfig::GamePathChanged, this, &Profile::hasDirectx9Changed);
+    connect(this, &Profile::accountChanged, this, &Profile::readExpansionNames);
 }
 
 Profile::~Profile()
@@ -83,19 +86,54 @@ void Profile::readDalamudInfo()
     }
 }
 
-void Profile::readGameData()
+void Profile::readExpansionNames()
 {
+    m_expansionNames.clear();
+
+    if (!m_resource.p_ptr) {
+        return;
+    }
+
     if (!physis_sqpack_exists(&m_resource, "exd/exversion.exh")) {
         qCWarning(ASTRA_LOG) << "Failed to find ExVersion sheet.";
         return;
     }
 
+    // If the account isn't associated yet, whatever
+    AccountConfig::EnumLanguage::type preferredLanguage = AccountConfig::EnumLanguage::type::English;
+    if (m_account) {
+        preferredLanguage = m_account->config()->language();
+    }
+
     const auto header = physis_sqpack_read(&m_resource, "exd/exversion.exh");
     const physis_EXH exh = physis_exh_parse(m_resource.platform, header);
     if (exh.p_ptr) {
+        // TODO: Maybe use Kawari's ClientLanguage type at some point
+        const auto matchesExdLanguage = [](const AccountConfig::EnumLanguage::type language, const Language exdLanguage) {
+            switch (language) {
+            case AccountConfig::EnumLanguage::Japanese:
+                return exdLanguage == Language::Japanese;
+            case AccountConfig::EnumLanguage::English:
+                return exdLanguage == Language::English;
+            case AccountConfig::EnumLanguage::German:
+                return exdLanguage == Language::German;
+            case AccountConfig::EnumLanguage::French:
+                return exdLanguage == Language::French;
+            case AccountConfig::EnumLanguage::ChineseSimplified:
+                return exdLanguage == Language::ChineseSimplified;
+            case AccountConfig::EnumLanguage::ChineseTraditional:
+                return exdLanguage == Language::ChineseTraditional;
+            case AccountConfig::EnumLanguage::Korean:
+                return exdLanguage == Language::Korean;
+            case AccountConfig::EnumLanguage::COUNT:
+            default:
+                Q_UNREACHABLE();
+            }
+        };
+
         std::optional<Language> language;
         for (uint32_t i = 0; i < exh.language_count; i++) {
-            if (exh.languages[i] == Language::English) {
+            if (matchesExdLanguage(preferredLanguage, exh.languages[i])) {
                 language = exh.languages[i];
                 break;
             }
@@ -174,9 +212,17 @@ Account *Profile::account() const
 
 void Profile::setAccount(Account *account)
 {
+    if (m_account) {
+        disconnect(m_account->config(), nullptr, this, nullptr);
+    }
+
     m_account = account;
-    m_config->setAccount(account->uuid());
-    m_config->save();
+
+    if (account) {
+        m_config->setAccount(account->uuid());
+        m_config->save();
+        connect(account->config(), &AccountConfig::LanguageChanged, this, &Profile::readExpansionNames);
+    }
     Q_EMIT accountChanged();
 }
 
@@ -194,7 +240,7 @@ void Profile::readGameVersion()
 
     if (m_resource.p_ptr) {
         m_repositories = physis_sqpack_get_repositories(&m_resource);
-        readGameData();
+        readExpansionNames();
     }
 
     // Extract frontier url if possible

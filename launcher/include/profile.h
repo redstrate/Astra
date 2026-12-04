@@ -103,7 +103,7 @@ Q_SIGNALS:
     void hasDirectx9Changed();
 
 private:
-    void readGameData();
+    void readExpansionNames();
     void readWineInfo();
     void readDalamudInfo();
 
