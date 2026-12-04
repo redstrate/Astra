@@ -13,7 +13,6 @@
 #include "utility.h"
 
 #include <KProcessList>
-#include <QGuiApplication>
 #include <QRegularExpression>
 
 using namespace Qt::StringLiterals;
@@ -318,7 +317,7 @@ QString GameRunner::getGameArgs(const Profile &profile, const std::optional<Logi
     return !profile.config()->isBenchmark() && m_launcher.config()->encryptArguments() ? encryptGameArg(argJoined) : argJoined;
 }
 
-void GameRunner::launchExecutable(const Profile &profile, QProcess *process, const QStringList &args, bool isGame, bool needsRegistrySetup)
+void GameRunner::launchExecutable(const Profile &profile, QProcess *process, const QStringList &args, const bool isGame, const bool needsRegistrySetup)
 {
     QList<QString> arguments;
     auto env = process->processEnvironment();
@@ -373,10 +372,6 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
     }
 
 #if defined(Q_OS_LINUX)
-    env.insert(QStringLiteral("WINEESYNC"), QString::number(1));
-    env.insert(QStringLiteral("WINEFSYNC"), QString::number(1));
-    env.insert(QStringLiteral("WINEFSYNC_FUTEX2"), QString::number(1));
-
     const QString logDir = profile.logDirectory().absolutePath();
     Utility::createPathIfNeeded(logDir);
 
@@ -395,7 +390,7 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
 
 #if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
     env.insert(QStringLiteral("WINEPREFIX"), profile.account()->config()->winePrefixPath());
-    env.insert(QStringLiteral("WINEDLLOVERRIDES"), QStringLiteral("msquic=,mscoree=n,b;d3d9,d3d11,d3d10core,dxgi=n,b"));
+    env.insert(QStringLiteral("WINEDLLOVERRIDES"), QStringLiteral("d3d8,d3d9,d3d11,dxgi=n,b"));
 
     arguments.push_back(profile.winePath());
 #endif
