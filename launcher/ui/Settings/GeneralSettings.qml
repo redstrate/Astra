@@ -41,7 +41,7 @@ FormCard.FormCardPage {
             id: showDevToolsDelegate
 
             text: i18n("Show Developer Settings")
-            description: i18n("Enable settings that are useful for developers and tinkerers.")
+            description: i18n("Show settings that are only useful for developers and tinkerers. Enable this at your own risk.")
             checked: LauncherCore.config.showDevTools
             onCheckedChanged: {
                 LauncherCore.config.showDevTools = checked;
