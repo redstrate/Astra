@@ -307,19 +307,18 @@ FormCard.FormCardPage {
 
         FormCard.FormDelegateSeparator {
             above: dalamudChannelDelegate
-            below: dalamudInjectDelegate
+            below: dalamudAdditionalArgumentsDelegate
             visible: LauncherCore.config.showDevTools && page.profile.config.dalamudEnabled
         }
 
-        FormCard.FormComboBoxDelegate {
-            id: dalamudInjectDelegate
+        FormCard.FormTextFieldDelegate {
+            id: dalamudAdditionalArgumentsDelegate
 
-            text: i18n("Injection Method")
-            description: "It shouldn't be necessary to change this setting, unless you're running into issues injecting Dalamud."
-            model: ["Entrypoint", "DLL Injection"]
-            currentIndex: page.profile.config.dalamudInjectMethod
-            onCurrentIndexChanged: {
-                page.profile.config.dalamudInjectMethod = currentIndex;
+            label: i18n("Additional Arguments")
+            text: page.profile.config.dalamudAdditionalArguments
+            placeholderText: "--dalamud-delay-initialize=1 -m inject"
+            onTextChanged: {
+                page.profile.config.dalamudAdditionalArguments = text;
                 page.profile.config.save();
             }
             enabled: page.profile.config.dalamudEnabled
@@ -327,26 +326,7 @@ FormCard.FormCardPage {
         }
 
         FormCard.FormDelegateSeparator {
-            above: dalamudInjectDelegate
-            below: dalamudDelayDelegate
-            visible: LauncherCore.config.showDevTools && page.profile.config.dalamudEnabled
-        }
-
-        FormCard.FormSpinBoxDelegate {
-            id: dalamudDelayDelegate
-
-            label: i18n("Injection Delay")
-            value: page.profile.config.dalamudInjectDelay
-            onValueChanged: {
-                page.profile.config.dalamudInjectDelay = value;
-                page.profile.config.save();
-            }
-            enabled: page.profile.config.dalamudEnabled
-            visible: LauncherCore.config.showDevTools && page.profile.config.dalamudEnabled
-        }
-
-        FormCard.FormDelegateSeparator {
-            above: dalamudDelayDelegate
+            above: dalamudAdditionalArgumentsDelegate
             below: dalamudVersionTextDelegate
             visible: page.profile.config.dalamudEnabled
         }

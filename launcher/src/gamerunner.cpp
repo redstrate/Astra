@@ -188,25 +188,22 @@ void GameRunner::beginDalamudGame(const QString &gameExecutablePath, Profile &pr
 
     const auto args = getGameArgs(profile, auth);
 
-    launchExecutable(
-        profile,
-        dalamudProcess,
-        {Utility::toWindowsPath(dalamudInjector),
-         QStringLiteral("launch"),
-         QStringLiteral("-m"),
-         profile.config()->dalamudInjectMethod() == Profile::DalamudInjectMethod::Entrypoint ? QStringLiteral("entrypoint") : QStringLiteral("inject"),
-         QStringLiteral("--game=") + Utility::toWindowsPath(gameExecutablePath),
-         QStringLiteral("--dalamud-configuration-path=") + Utility::toWindowsPath(dalamudConfigPath),
-         QStringLiteral("--dalamud-plugin-directory=") + Utility::toWindowsPath(dalamudPluginDir),
-         QStringLiteral("--dalamud-asset-directory=") + Utility::toWindowsPath(dalamudAssetDir),
-         QStringLiteral("--dalamud-temp-directory=") + Utility::toWindowsPath(dalamudTempDir),
-         QStringLiteral("--dalamud-client-language=") + QString::number(profile.account()->config()->language()),
-         QStringLiteral("--dalamud-delay-initialize=") + QString::number(profile.config()->dalamudInjectDelay()),
-         QStringLiteral("--logpath=") + Utility::toWindowsPath(logDir),
-         QStringLiteral("--"),
-         args},
-        true,
-        true);
+    launchExecutable(profile,
+                     dalamudProcess,
+                     {Utility::toWindowsPath(dalamudInjector),
+                      QStringLiteral("launch"),
+                      profile.config()->dalamudAdditionalArguments(),
+                      QStringLiteral("--game=") + Utility::toWindowsPath(gameExecutablePath),
+                      QStringLiteral("--dalamud-configuration-path=") + Utility::toWindowsPath(dalamudConfigPath),
+                      QStringLiteral("--dalamud-plugin-directory=") + Utility::toWindowsPath(dalamudPluginDir),
+                      QStringLiteral("--dalamud-asset-directory=") + Utility::toWindowsPath(dalamudAssetDir),
+                      QStringLiteral("--dalamud-temp-directory=") + Utility::toWindowsPath(dalamudTempDir),
+                      QStringLiteral("--dalamud-client-language=") + QString::number(profile.account()->config()->language()),
+                      QStringLiteral("--logpath=") + Utility::toWindowsPath(logDir),
+                      QStringLiteral("--"),
+                      args},
+                     true,
+                     true);
 }
 
 QString GameRunner::getGameArgs(const Profile &profile, const std::optional<LoginAuth> &auth) const
