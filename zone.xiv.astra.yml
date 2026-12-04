@@ -131,7 +131,7 @@ modules:
       - aarch64
     sources:
       - type: file
-        url: https://launchpad.net/~fex-emu/+archive/ubuntu/fex/+files/fex-emu-wine_2610-1~s_arm64.deb
+        url: http://xiv.zone/distrib/fex-emu-wine_2610-1~s_arm64.deb
         sha256: dfca27ef4bba53f8f0c6d525a9dd522119e691e22e3e91fc4f82843f7be27ce6
   - name: astra
     buildsystem: cmake-ninja
