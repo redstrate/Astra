@@ -39,8 +39,8 @@ void GameInstaller::installGame()
     const QDir gameDir = installDirectory.absoluteFilePath(QStringLiteral("game"));
     Utility::createPathIfNeeded(gameDir);
 
-    Utility::writeVersion(bootDir.absoluteFilePath(QStringLiteral("ffxivboot.ver")), QStringLiteral("2012.01.01.0000.0000"));
-    Utility::writeVersion(gameDir.absoluteFilePath(QStringLiteral("ffxivgame.ver")), QStringLiteral("2012.01.01.0000.0000"));
+    Utility::writeVersion(bootDir.absoluteFilePath(QStringLiteral("ffxivboot.ver")), Utility::fromCString(physis_get_base_version()));
+    Utility::writeVersion(gameDir.absoluteFilePath(QStringLiteral("ffxivgame.ver")), Utility::fromCString(physis_get_base_version()));
 
     m_profile.readGameVersion();
 

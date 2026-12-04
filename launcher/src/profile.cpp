@@ -278,7 +278,7 @@ QString Profile::wineVersionText() const
 QString Profile::bootVersion() const
 {
     if (m_bootVersion.isEmpty()) {
-        return QStringLiteral("2012.01.01.0000.0000");
+        return Utility::fromCString(physis_get_base_version());
     }
     return m_bootVersion;
 }
@@ -287,7 +287,7 @@ QString Profile::baseGameVersion() const
 {
     Q_ASSERT(m_repositories.repositories_count >= 1);
     if (m_repositories.repositories_count == 0 || m_repositories.repositories[0].version == nullptr) {
-        return QStringLiteral("2012.01.01.0000.0000");
+        return Utility::fromCString(physis_get_base_version());
     }
     return QString::fromLatin1(m_repositories.repositories[0].version);
 }

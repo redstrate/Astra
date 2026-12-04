@@ -365,7 +365,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
         if (i < static_cast<int>(m_info->profile->numInstalledExpansions())) {
             report += QStringLiteral("ex%1\t%2\n").arg(QString::number(i + 1), m_info->profile->expansionVersion(i));
         } else {
-            report += QStringLiteral("ex%1\t2012.01.01.0000.0000\n").arg(QString::number(i + 1));
+            report += QStringLiteral("ex%1\t%2\n").arg(QString::number(i + 1)).arg(Utility::fromCString(physis_get_base_version()));
         }
     }
 

@@ -20,4 +20,5 @@ QString repositoryFromPatchUrl(const QString &url);
  * @note Only returns files at the top-level path.
  */
 qint64 getDirectorySize(const QString &path);
+QString fromCString(const char *string);
 }

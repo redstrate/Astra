@@ -7,6 +7,7 @@
 
 #include <QDirIterator>
 #include <QSslConfiguration>
+#include <physis.hpp>
 
 using namespace Qt::StringLiterals;
 
@@ -83,4 +84,11 @@ qint64 Utility::getDirectorySize(const QString &path)
     }
 
     return size;
+}
+
+QString Utility::fromCString(const char *string)
+{
+    QString newString = QString::fromStdString(string);
+    physis_free_string(string);
+    return newString;
 }
