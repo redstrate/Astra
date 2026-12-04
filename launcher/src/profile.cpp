@@ -287,7 +287,7 @@ QString Profile::dalamudVersionText() const
     }
 
     if (m_dalamudAssetVersion != -1) {
-        text += QStringLiteral("\nAssets (%1)").arg(QString::number(m_dalamudAssetVersion));
+        text += QStringLiteral("\nDalamud Assets (%1)").arg(QString::number(m_dalamudAssetVersion));
     }
 
     return text;
