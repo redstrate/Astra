@@ -17,8 +17,6 @@ Kirigami.ApplicationWindow {
     minimumWidth: 800
     minimumHeight: 500
 
-    title: pageStack.currentItem?.title ?? ""
-
     property bool checkedAutoLogin: false
 
     pageStack {
