@@ -74,6 +74,11 @@ void GameRunner::openSystemInfo(const Profile &profile)
 
 void GameRunner::beginVanillaGame(const QString &gameExecutablePath, Profile &profile, const std::optional<LoginAuth> &auth)
 {
+    if (!profile.account()) {
+        qCWarning(ASTRA_LOG) << "No account associated with" << profile.uuid() << "somehow, stopping launch.";
+        return;
+    }
+
     const auto gameProcess = new QProcess(this);
     gameProcess->setProcessEnvironment(QProcessEnvironment::systemEnvironment());
     connect(gameProcess, &QProcess::finished, this, [this, &profile](const int exitCode) {
@@ -365,14 +370,7 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
             }
         }
     }
-#endif
 
-    if (m_launcher.config()->enableRenderDocCapture()) {
-        env.insert(QStringLiteral("VK_LAYER_RENDERDOC_Capture"), QStringLiteral("VK_LAYER_RENDERDOC_Capture"));
-        env.insert(QStringLiteral("ENABLE_VULKAN_RENDERDOC_CAPTURE"), QString::number(1));
-    }
-
-#if defined(Q_OS_LINUX)
     env.insert(QStringLiteral("WINEESYNC"), QString::number(1));
     env.insert(QStringLiteral("WINEFSYNC"), QString::number(1));
     env.insert(QStringLiteral("WINEFSYNC_FUTEX2"), QString::number(1));
@@ -381,23 +379,20 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
     Utility::createPathIfNeeded(logDir);
 
     env.insert(QStringLiteral("DXVK_LOG_PATH"), logDir);
-
-    if (!m_launcher.config()->gPUDeviceFilter().isEmpty()) {
-        env.insert(QStringLiteral("DXVK_FILTER_DEVICE_NAME"), m_launcher.config()->gPUDeviceFilter());
-    }
-
-    // Enable the Wayland backend if we detect we're running on Wayland, otherwise fallback to X11.
-    if (QGuiApplication::platformName() == QStringLiteral("wayland") && m_launcher.config()->enableWayland()) {
-        // We have to unset the DISPLAY variable for Wine to pick it up.
-        env.remove(QStringLiteral("DISPLAY"));
-    }
-#endif
-
-#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
     env.insert(QStringLiteral("WINEPREFIX"), profile.account()->config()->winePrefixPath());
     env.insert(QStringLiteral("WINEDLLOVERRIDES"), QStringLiteral("msquic=,mscoree=n,b;d3d9,d3d11,d3d10core,dxgi=n,b"));
 
+    // pass custom environment variables
+    const auto list = m_launcher.config()->environmentVariables().split(QLatin1Char(';'));
+    for (const auto &var : list) {
+        const auto parts = var.split(QLatin1Char('='));
+        if (parts.length() == 2) {
+            env.insert(parts.constFirst(), parts.constLast());
+        }
+    }
+
     arguments.push_back(profile.winePath());
+
 #endif
 
     if (!profile.config()->isBenchmark() && profile.account()->config()->license() == Account::GameLicense::WindowsSteam) {

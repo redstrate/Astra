@@ -43,20 +43,6 @@ FormCard.FormCardPage {
     FormCard.FormCard {
         Layout.fillWidth: true
 
-        FormCard.FormButtonDelegate {
-            id: launchGameDelegate
-
-            text: i18n("Launch Game Now")
-            description: i18n("This is meant for testing if we can get to the title screen and will fail at doing anything else.")
-
-            onClicked: LauncherCore.immediatelyLaunch(LauncherCore.currentProfile)
-        }
-
-        FormCard.FormDelegateSeparator {
-            above: launchGameDelegate
-            below: encryptArgDelegate
-        }
-
         FormCard.FormCheckDelegate {
             id: encryptArgDelegate
 
@@ -71,50 +57,17 @@ FormCard.FormCardPage {
 
         FormCard.FormDelegateSeparator {
             above: encryptArgDelegate
-            below: renderDocCaptureDelegate
-        }
-
-        FormCard.FormCheckDelegate {
-            id: renderDocCaptureDelegate
-
-            text: i18n("Allow RenderDoc Capture")
-            description: i18n("Inject the RenderDoc capture layer.")
-            checked: LauncherCore.config.enableRenderDocCapture
-            onCheckedChanged: {
-                LauncherCore.config.enableRenderDocCapture = checked;
-                LauncherCore.config.save();
-            }
-        }
-
-        FormCard.FormDelegateSeparator {
-            above: renderDocCaptureDelegate
-            below: enableWaylandDelegate
-        }
-
-        FormCard.FormCheckDelegate {
-            id: enableWaylandDelegate
-
-            text: i18n("Run Game on Wayland")
-            description: i18n("Use the native Wine Wayland driver instead of going through XWayland.")
-            checked: LauncherCore.config.enableWayland
-            onCheckedChanged: {
-                LauncherCore.config.enableWayland = checked;
-                LauncherCore.config.save();
-            }
-        }
-
-        FormCard.FormDelegateSeparator {
-            above: enableWaylandDelegate
-            below: gpuDeviceDelegate
+            below: environmentVariablesDelegate
         }
 
         FormCard.FormTextFieldDelegate {
-            id: gpuDeviceDelegate
+            id: environmentVariablesDelegate
 
-            label: i18n("GPU Device Filter")
-            text: LauncherCore.config.gPUDeviceFilter
+            label: i18n("Additional Environment Variables")
+            text: LauncherCore.config.environmentVariables
+            placeholderText: "MY_CUSTOM_VAR=1;MY_CUSTOM_VAR=2;"
             onTextChanged: {
-                LauncherCore.config.gPUDeviceFilter = text;
+                LauncherCore.config.environmentVariables = text;
                 LauncherCore.config.save();
             }
         }

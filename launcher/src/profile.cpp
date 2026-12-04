@@ -331,7 +331,6 @@ QString Profile::bootVersion() const
 
 QString Profile::baseGameVersion() const
 {
-    Q_ASSERT(m_repositories.repositories_count >= 1);
     if (m_repositories.repositories_count == 0 || m_repositories.repositories[0].version == nullptr) {
         return Utility::fromCString(physis_get_base_version());
     }

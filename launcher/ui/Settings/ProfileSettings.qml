@@ -365,6 +365,20 @@ FormCard.FormCardPage {
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.largeSpacing * 4
 
+        FormCard.FormButtonDelegate {
+            id: launchGameDelegate
+
+            text: i18n("Launch Game Now")
+            description: i18n("This will only get to the title screen and fail at doing anything else.")
+
+            onClicked: LauncherCore.immediatelyLaunch(page.profile)
+        }
+
+        FormCard.FormDelegateSeparator {
+            above: launchGameDelegate
+            below: platformDelegate
+        }
+
         FormCard.FormTextFieldDelegate {
             id: platformDelegate
 

@@ -37,16 +37,10 @@ SPDX-License-Identifier: CC0-1.0
     <entry key="EncryptArguments" type="bool">
       <default>true</default>
     </entry>
-    <entry key="EnableRenderDocCapture" type="bool">
-      <default>false</default>
-    </entry>
     <entry name="BenchmarkURL" type="String">
       <default>https://sqex.to/ffxiv-bench</default>
     </entry>
-    <entry name="EnableWayland" type="bool">
-      <default>false</default>
-    </entry>
-    <entry name="GPUDeviceFilter" type="String">
+    <entry name="EnvironmentVariables" type="String">
       <default></default>
     </entry>
   </group>
