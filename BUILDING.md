@@ -32,7 +32,6 @@ The process to build Astra manually is a little bit more involved, but not diffi
   * Extra CMake Modules, Kirigami, I18n, Config, CoreAddons and Archive.
 * [Rust](https://www.rust-lang.org/)
 * [Corrosion](https://github.com/corrosion-rs/corrosion)
-* [unshield](https://github.com/twogood/unshield)
 * [QtKeychain](https://github.com/frankosterfeld/qtkeychain)
 * [QCoro](https://qcoro.dvratil.cz/)
 
