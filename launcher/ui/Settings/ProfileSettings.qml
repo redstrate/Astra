@@ -124,7 +124,7 @@ FormCard.FormCardPage {
             id: allowUpdatesDelegate
 
             text: i18n("Allow Updating")
-            description: i18n("If unchecked, Astra won't try to update the game automatically.")
+            description: i18n("Turn this option off to ensure we never try updating this installation.")
             checked: page.profile.config.allowPatching
             onCheckedChanged: {
                 page.profile.config.allowPatching = checked;

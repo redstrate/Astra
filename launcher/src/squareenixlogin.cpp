@@ -180,8 +180,7 @@ QCoro::Task<bool> SquareEnixLogin::checkBootUpdates()
             const auto parsedPatchList = physis_parse_patchlist(PatchListType::Boot, patchListStd.c_str());
 
             if (!m_info->profile->config()->allowPatching()) {
-                Q_EMIT m_launcher.loginError(
-                    i18n("You require an update to play, but you have the “Allow Updates” option checked - so the login was canceled."));
+                Q_EMIT m_launcher.loginError(i18n("You require an update to play, but the “Allow Updates” option is unchecked."));
                 co_return false;
             }
 
@@ -389,8 +388,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
                 qDebug(ASTRA_LOG) << "Game patch list:" << body;
 
                 if (!m_info->profile->config()->allowPatching()) {
-                    Q_EMIT m_launcher.loginError(
-                        i18n("You require an update to play, but you have the “Allow Updates” option checked - so the login was canceled."));
+                    Q_EMIT m_launcher.loginError(i18n("You require an update to play, but the “Allow Updates” option is unchecked."));
                     co_return false;
                 }
 
