@@ -112,22 +112,6 @@ FormCard.FormCardPage {
 
         FormCard.FormDelegateSeparator {
             above: installGameDelegate
-            below: installBenchmarkDelegate
-        }
-
-        FormCard.FormButtonDelegate {
-            id: installBenchmarkDelegate
-
-            text: i18n("Install Benchmark")
-            description: i18n("This installation will be managed by Astra.")
-            icon.name: "cloud-download"
-            onClicked: page.Window.window.pageStack.layers.push(Qt.createComponent("zone.xiv.astra", "InstallBenchmark"), {
-                profile: page.profile
-            })
-        }
-
-        FormCard.FormDelegateSeparator {
-            above: installBenchmarkDelegate
             below: useExistingDelegate
         }
 

@@ -19,7 +19,6 @@ class AssetUpdater;
 class GameInstaller;
 class CompatibilityToolInstaller;
 class GameRunner;
-class BenchmarkInstaller;
 class KSystemInhibitor;
 
 class LoginInformation : public QObject
@@ -87,8 +86,6 @@ public:
     Q_INVOKABLE GameInstaller *createInstaller(Profile *profile);
     Q_INVOKABLE GameInstaller *createInstallerFromExisting(Profile *profile, const QString &filePath);
     Q_INVOKABLE CompatibilityToolInstaller *createCompatInstaller();
-    Q_INVOKABLE BenchmarkInstaller *createBenchmarkInstaller(Profile *profile);
-    Q_INVOKABLE BenchmarkInstaller *createBenchmarkInstallerFromExisting(Profile *profile, const QString &filePath);
 
     /// Fetches the avatar for @p account
     void fetchAvatar(Account *account);

@@ -56,7 +56,7 @@ Kirigami.ApplicationWindow {
             pageStack.push(Qt.createComponent("zone.xiv.astra", "SetupPage"), {
                 profile: LauncherCore.currentProfile
             })
-        } else if (!LauncherCore.currentProfile.account && !LauncherCore.currentProfile.config.isBenchmark) {
+        } else if (!LauncherCore.currentProfile.account) {
             // User must select an account for the profile
             if (LauncherCore.accountManager.rowCount() > 0) {
                 // They have another account they could select

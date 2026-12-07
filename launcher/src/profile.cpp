@@ -401,9 +401,6 @@ physis_SqPackResource const *Profile::resource() const
 
 QString Profile::subtitle() const
 {
-    if (config()->isBenchmark()) {
-        return i18n("Benchmark");
-    }
     if (m_repositories.repositories_count > 0) {
         const unsigned int latestExpansion = m_repositories.repositories_count - 1;
         QString expansionName = i18n("Unknown Expansion");

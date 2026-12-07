@@ -28,7 +28,6 @@ Kirigami.Page {
         Kirigami.Action {
             text: i18nc("@action:menu", "Tools")
             icon.name: "tools"
-            visible: !LauncherCore.currentProfile.config.isBenchmark
 
             Kirigami.Action {
                 text: i18nc("@action:inmenu", "Official Launcher")

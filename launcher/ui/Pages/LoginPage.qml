@@ -156,7 +156,6 @@ QQC2.Control {
         FormCard.FormCard {
             id: regularLoginCard
 
-            visible: !LauncherCore.currentProfile.config.isBenchmark
             maximumWidth: Kirigami.Units.gridUnit * 25
 
             Layout.fillWidth: true
@@ -277,25 +276,6 @@ QQC2.Control {
                 text: i18n("Forgot Username or Password")
                 icon.name: "question-symbolic"
                 onClicked: applicationWindow().openUrl('https://secure.square-enix.com/account/app/svc/reminder')
-            }
-        }
-
-        FormCard.FormCard {
-            id: benchmarkLaunchCard
-
-            visible: LauncherCore.currentProfile.config.isBenchmark
-            maximumWidth: Kirigami.Units.gridUnit * 25
-
-            Layout.fillWidth: true
-
-            FormCard.FormButtonDelegate {
-                id: launchBenchmarkDelegate
-
-                text: i18n("Launch Benchmark")
-                onClicked: {
-                    page.Window.window.pageStack.layers.push(Qt.createComponent("zone.xiv.astra", "StatusPage"))
-                    LauncherCore.login(LauncherCore.currentProfile, "", "", "")
-                }
             }
         }
 

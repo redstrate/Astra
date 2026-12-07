@@ -19,7 +19,6 @@
 #include "accountconfig.h"
 #include "assetupdater.h"
 #include "astra_log.h"
-#include "benchmarkinstaller.h"
 #include "compatibilitytoolinstaller.h"
 #include "gamerunner.h"
 #include "launchercore.h"
@@ -82,16 +81,12 @@ void LauncherCore::login(Profile *profile, const QString &username, const QStrin
 
     const auto loginInformation = new LoginInformation(this);
     loginInformation->profile = profile;
+    loginInformation->username = username;
+    loginInformation->password = password;
+    loginInformation->oneTimePassword = oneTimePassword;
 
-    // Benchmark never has to log in, of course
-    if (!profile->config()->isBenchmark()) {
-        loginInformation->username = username;
-        loginInformation->password = password;
-        loginInformation->oneTimePassword = oneTimePassword;
-
-        if (profile->account()->config()->rememberPassword()) {
-            profile->account()->setPassword(password);
-        }
+    if (profile->account()->config()->rememberPassword()) {
+        profile->account()->setPassword(password);
     }
 
     beginLogin(*loginInformation);
@@ -143,20 +138,6 @@ GameInstaller *LauncherCore::createInstallerFromExisting(Profile *profile, const
 CompatibilityToolInstaller *LauncherCore::createCompatInstaller()
 {
     return new CompatibilityToolInstaller(*this, this);
-}
-
-BenchmarkInstaller *LauncherCore::createBenchmarkInstaller(Profile *profile)
-{
-    Q_ASSERT(profile != nullptr);
-
-    return new BenchmarkInstaller(*this, *profile, this);
-}
-
-BenchmarkInstaller *LauncherCore::createBenchmarkInstallerFromExisting(Profile *profile, const QString &filePath)
-{
-    Q_ASSERT(profile != nullptr);
-
-    return new BenchmarkInstaller(*this, *profile, filePath, this);
 }
 
 void LauncherCore::fetchAvatar(Account *account)
@@ -441,9 +422,7 @@ SteamAPI *LauncherCore::steamApi() const
 QCoro::Task<> LauncherCore::beginLogin(LoginInformation &info)
 {
     // Hmm, I don't think we're set up for this yet?
-    if (!info.profile->config()->isBenchmark()) {
-        updateConfig(info.profile->account());
-    }
+    updateConfig(info.profile->account());
 
     const auto repairs = physis_sqpack_needs_repair(info.profile->resource());
     if (repairs.action_count > 0) {
@@ -488,13 +467,10 @@ QCoro::Task<> LauncherCore::beginLogin(LoginInformation &info)
         }
     }
 
-    std::optional<LoginAuth> auth;
-    if (!info.profile->config()->isBenchmark()) {
-        auth = co_await m_squareEnixLogin->login(&info);
-    }
+    const std::optional<LoginAuth> auth = co_await m_squareEnixLogin->login(&info);
 
     // If we expect an auth ticket, don't continue if missing
-    if (!info.profile->config()->isBenchmark() && auth == std::nullopt) {
+    if (auth == std::nullopt) {
         co_return;
     }
 

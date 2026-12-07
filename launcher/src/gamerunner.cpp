@@ -208,59 +208,24 @@ void GameRunner::beginDalamudGame(const QString &gameExecutablePath, Profile &pr
 QString GameRunner::getGameArgs(const Profile &profile, const std::optional<LoginAuth> &auth) const
 {
     QList<std::pair<QString, QString>> gameArgs;
+    gameArgs.push_back({QStringLiteral("DEV.DataPathType"), QString::number(1)});
+    gameArgs.push_back({QStringLiteral("DEV.UseSqPack"), QString::number(1)});
+    gameArgs.push_back({QStringLiteral("ver"), profile.baseGameVersion()});
+    gameArgs.push_back({QStringLiteral("resetconfig"), QStringLiteral("0")});
+    gameArgs.push_back({QStringLiteral("language"), QString::number(profile.account()->config()->language())});
+    gameArgs.push_back({QStringLiteral("UserPath"), Utility::toWindowsPath(profile.account()->getConfigPath())});
 
-    if (profile.config()->isBenchmark()) {
-        gameArgs.push_back({QStringLiteral("SYS.Language"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.Fps"), QString::number(0)});
-        gameArgs.push_back({QStringLiteral("SYS.WaterWet_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.OcclusionCulling_DX11"), QString::number(0)});
-        gameArgs.push_back({QStringLiteral("SYS.LodType_DX11"), QString::number(0)});
-        gameArgs.push_back({QStringLiteral("SYS.ReflectionType_DX11"), QString::number(3)});
-        gameArgs.push_back({QStringLiteral("SYS.AntiAliasing_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.TranslucentQuality_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.GrassQuality_DX11"), QString::number(3)});
-        gameArgs.push_back({QStringLiteral("SYS.ShadowLOD_DX11"), QString::number(0)});
-        gameArgs.push_back({QStringLiteral("SYS.ShadowVisibilityTypeSelf_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.ShadowVisibilityTypeOther_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.ShadowTextureSizeType_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.ShadowCascadeCountType_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.ShadowSoftShadowType_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.PhysicsTypeSelf_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.PhysicsTypeOther_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.TextureFilterQuality_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.TextureAnisotropicQuality_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.Vignetting_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.RadialBlur_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.SSAO_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.Glare_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.DepthOfField_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.ParallaxOcclusion_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.Tessellation_DX11"), QString::number(0)});
-        gameArgs.push_back({QStringLiteral("SYS.GlareRepresentation_DX11"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("SYS.DistortionWater_DX11"), QString::number(2)});
-        gameArgs.push_back({QStringLiteral("SYS.ScreenMode"), QString::number(0)});
-        gameArgs.push_back({QStringLiteral("SYS.ScreenWidth"), QString::number(1920)});
-        gameArgs.push_back({QStringLiteral("SYS.ScreenHeight"), QString::number(1080)});
+    Utility::createPathIfNeeded(profile.account()->getConfigPath());
+
+    if (auth) {
+        gameArgs.push_back({QStringLiteral("DEV.MaxEntitledExpansionID"), QString::number(auth->maxExpansion)});
+        gameArgs.push_back({QStringLiteral("DEV.TestSID"), auth->SID});
+        gameArgs.push_back({QStringLiteral("SYS.Region"), QString::number(auth->region)});
     } else {
-        gameArgs.push_back({QStringLiteral("DEV.DataPathType"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("DEV.UseSqPack"), QString::number(1)});
-        gameArgs.push_back({QStringLiteral("ver"), profile.baseGameVersion()});
-        gameArgs.push_back({QStringLiteral("resetconfig"), QStringLiteral("0")});
-        gameArgs.push_back({QStringLiteral("language"), QString::number(profile.account()->config()->language())});
-        gameArgs.push_back({QStringLiteral("UserPath"), Utility::toWindowsPath(profile.account()->getConfigPath())});
-
-        Utility::createPathIfNeeded(profile.account()->getConfigPath());
-
-        if (auth) {
-            gameArgs.push_back({QStringLiteral("DEV.MaxEntitledExpansionID"), QString::number(auth->maxExpansion)});
-            gameArgs.push_back({QStringLiteral("DEV.TestSID"), auth->SID});
-            gameArgs.push_back({QStringLiteral("SYS.Region"), QString::number(auth->region)});
-        } else {
-            // fallback just needed to get to the title screen
-            gameArgs.push_back({QStringLiteral("DEV.MaxEntitledExpansionID"), QString::number(2)});
-            gameArgs.push_back({QStringLiteral("DEV.TestSID"), QString::number(0)});
-            gameArgs.push_back({QStringLiteral("SYS.Region"), QString::number(1)});
-        }
+        // fallback just needed to get to the title screen
+        gameArgs.push_back({QStringLiteral("DEV.MaxEntitledExpansionID"), QString::number(2)});
+        gameArgs.push_back({QStringLiteral("DEV.TestSID"), QString::number(0)});
+        gameArgs.push_back({QStringLiteral("SYS.Region"), QString::number(1)});
     }
 
     // FIXME: this should belong somewhere else...
@@ -302,8 +267,7 @@ QString GameRunner::getGameArgs(const Profile &profile, const std::optional<Logi
         }
     }
 
-    const QString argFormat =
-        !profile.config()->isBenchmark() && m_launcher.config()->encryptArguments() ? QStringLiteral(" /%1 =%2") : QStringLiteral(" %1=%2");
+    const QString argFormat = m_launcher.config()->encryptArguments() ? QStringLiteral(" /%1 =%2") : QStringLiteral(" %1=%2");
 
     QString argJoined;
     for (const auto &[key, value] : gameArgs) {
@@ -316,7 +280,7 @@ QString GameRunner::getGameArgs(const Profile &profile, const std::optional<Logi
         argJoined += argFormat.arg(escapeSpaces(key), escapeSpaces(value));
     }
 
-    return !profile.config()->isBenchmark() && m_launcher.config()->encryptArguments() ? encryptGameArg(argJoined) : argJoined;
+    return m_launcher.config()->encryptArguments() ? encryptGameArg(argJoined) : argJoined;
 }
 
 void GameRunner::launchExecutable(const Profile &profile, QProcess *process, const QStringList &args, const bool isGame, const bool needsRegistrySetup)
@@ -327,10 +291,8 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
 #if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
     if (needsRegistrySetup) {
         // FFXIV detects this as a "macOS" build by checking if Wine shows up
-        if (!profile.config()->isBenchmark()) {
-            const int value = profile.account()->config()->license() == Account::GameLicense::macOS ? 0 : 1;
-            addRegistryKey(profile, QStringLiteral("HKEY_CURRENT_USER\\Software\\Wine"), QStringLiteral("HideWineExports"), QString::number(value));
-        }
+        const int value = profile.account()->config()->license() == Account::GameLicense::macOS ? 0 : 1;
+        addRegistryKey(profile, QStringLiteral("HKEY_CURRENT_USER\\Software\\Wine"), QStringLiteral("HideWineExports"), QString::number(value));
 
         // Set up DXVK
         const QDir dxvkDir = QStringLiteral("/app/lib/dxvk/x64");
@@ -386,7 +348,7 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
     arguments.push_back(profile.winePath());
 #endif
 
-    if (!profile.config()->isBenchmark() && profile.account()->config()->license() == Account::GameLicense::WindowsSteam) {
+    if (profile.account()->config()->license() == Account::GameLicense::WindowsSteam) {
         env.insert(QStringLiteral("IS_FFXIV_LAUNCH_FROM_STEAM"), QStringLiteral("1"));
     }
 
@@ -395,12 +357,7 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
     const QString executable = arguments.takeFirst();
 
     if (isGame) {
-        if (profile.config()->isBenchmark()) {
-            // Benchmarks usually have some data located in the root
-            process->setWorkingDirectory(profile.config()->gamePath());
-        } else {
-            process->setWorkingDirectory(QDir(profile.config()->gamePath()).absoluteFilePath(QStringLiteral("game")));
-        }
+        process->setWorkingDirectory(QDir(profile.config()->gamePath()).absoluteFilePath(QStringLiteral("game")));
     }
 
     process->setProcessEnvironment(env);
