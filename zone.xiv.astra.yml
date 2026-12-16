@@ -48,6 +48,7 @@ modules:
     cleanup:
       - /bin
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DBUILD_TRANSLATIONS=NO
     sources:
@@ -84,6 +85,7 @@ modules:
         sha256: 6010ff5049f0154a270092cb93729f1fc691d28e3b8a6f5fc6f8fcccfbd1e508
   - name: corrosion
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCORROSION_BUILD_TESTS=OFF
     build-options:
@@ -134,6 +136,7 @@ modules:
         sha256: dfca27ef4bba53f8f0c6d525a9dd522119e691e22e3e91fc4f82843f7be27ce6
   - name: astra
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DBUILD_TESTING=OFF
     build-options:
