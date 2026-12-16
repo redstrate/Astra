@@ -7,6 +7,8 @@ sdk-extensions:
 command: astra
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CMAKE_BUILD_TYPE: RelWithDebInfo
 cleanup:
   # dev files
   - /share/cmake
@@ -47,10 +49,7 @@ modules:
       - /bin
     buildsystem: cmake-ninja
     config-opts:
-      - -DCMAKE_INSTALL_LIBDIR=/app/lib
-      - -DLIB_INSTALL_DIR=/app/lib
       - -DBUILD_TRANSLATIONS=NO
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     sources:
       - type: archive
         url: https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.18.0.tar.gz
@@ -137,7 +136,6 @@ modules:
     buildsystem: cmake-ninja
     config-opts:
       - -DBUILD_TESTING=OFF
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     build-options:
       build-args:
         - --share=network # TODO: port to generated sources
