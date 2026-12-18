@@ -36,6 +36,7 @@ QCoro::Task<std::optional<LoginAuth>> SquareEnixLogin::login(LoginInformation *i
 {
     Q_ASSERT(info != nullptr);
     m_info = info;
+    m_lastRunHasPatched = true;
 
     // First, let's check for boot updates. While not technically required for us, it's needed for later hash checking.
     // It's also a good idea anyway, in case the official launcher is needed.
@@ -361,7 +362,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
 
     QString report = QStringLiteral("%1=%2\n").arg(m_info->profile->bootVersion(), co_await getBootHash());
     for (int i = 0; i < m_auth.maxExpansion; i++) {
-        if (i < static_cast<int>(m_info->profile->numInstalledExpansions())) {
+        if (i < m_info->profile->numInstalledExpansions()) {
             report += QStringLiteral("ex%1\t%2\n").arg(QString::number(i + 1), m_info->profile->expansionVersion(i));
         } else {
             report += QStringLiteral("ex%1\t%2\n").arg(QString::number(i + 1)).arg(Utility::fromCString(physis_get_base_version()));
@@ -419,9 +420,9 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
             m_auth.SID = patchUniqueId;
 
             co_return true;
-        } else {
-            Q_EMIT m_launcher.loginError(i18n("Fatal error, request was successful but X-Patch-Unique-Id was not recieved."));
         }
+        Q_EMIT m_launcher.loginError(i18n("Request was successful but X-Patch-Unique-Id was not received!"));
+        qWarning(ASTRA_LOG) << "Request was successful but X-Patch-Unique-Id was not received!";
     } else {
         if (reply->error() == QNetworkReply::SslHandshakeFailedError) {
             Q_EMIT m_launcher.loginError(
