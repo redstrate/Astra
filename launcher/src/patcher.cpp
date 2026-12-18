@@ -200,8 +200,6 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
                 } else {
                     qWarning(ASTRA_PATCHER) << "Failed to download patch" << patchReply->url() << patchReply->errorString();
                     Q_EMIT m_launcher.miscError(i18n("Patch %1 could not be downloaded. Please check the log for more details.", m_patchQueue[i].name));
-
-                    // TODO: how to better support this failure case?
                 }
 
                 patchReply->deleteLater();
@@ -217,6 +215,13 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
     co_await QtConcurrent::run([&synchronizer] {
         synchronizer.waitForFinished();
     });
+
+    // Exit if a patch failed to download
+    for (const auto &patch : m_patchQueue) {
+        if (!patch.downloaded) {
+            co_return false;
+        }
+    }
 
     // This must happen synchronously
     int i = 0;
