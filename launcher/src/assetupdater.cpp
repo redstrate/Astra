@@ -81,6 +81,7 @@ QCoro::Task<bool> AssetUpdater::checkRemoteDalamudAssetVersion()
     }
 
     const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+    reply->deleteLater();
 
     m_remoteDalamudAssetVersion = doc.object()["version"_L1].toInt();
     m_remoteDalamudAssetPackageUrl = doc.object()["packageUrl"_L1].toString();
@@ -130,6 +131,8 @@ QCoro::Task<bool> AssetUpdater::checkRemoteDalamudVersion()
     }
 
     const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+    reply->deleteLater();
+
     m_remoteDalamudVersion = doc["assemblyVersion"_L1].toString();
     m_remoteRuntimeVersion = doc["runtimeVersion"_L1].toString();
     m_remoteDalamudDownloadUrl = doc["downloadUrl"_L1].toString();
@@ -182,6 +185,8 @@ QCoro::Task<bool> AssetUpdater::installDalamudAssets()
         qCWarning(ASTRA_LOG) << "Could not open" << file.fileName() << "for writing:" << file.errorString();
     }
 
+    reply->deleteLater();
+
     if (const QString errorString = extractZip(m_tempDir.filePath(QStringLiteral("dalamud-assets.zip")), m_dalamudAssetDir.absolutePath());
         !errorString.isEmpty()) {
         qCritical(ASTRA_LOG) << "Failed to install Dalamud assets:" << errorString;
@@ -221,6 +226,8 @@ QCoro::Task<bool> AssetUpdater::installDalamud()
         qCWarning(ASTRA_LOG) << "Could not open" << file.fileName() << "for writing:" << file.errorString();
     }
 
+    reply->deleteLater();
+
     if (const QString errorString =
             extractZip(m_tempDir.filePath(QStringLiteral("latest.zip")), m_dalamudDir.absoluteFilePath(m_profile.config()->dalamudChannel()));
         !errorString.isEmpty()) {
@@ -258,6 +265,8 @@ QCoro::Task<bool> AssetUpdater::installRuntime()
         } else {
             qCWarning(ASTRA_LOG) << "Could not open" << file.fileName() << "for writing:" << file.errorString();
         }
+
+        reply->deleteLater();
     }
 
     // desktop
@@ -278,6 +287,8 @@ QCoro::Task<bool> AssetUpdater::installRuntime()
         } else {
             qCWarning(ASTRA_LOG) << "Could not open" << file.fileName() << "for writing:" << file.errorString();
         }
+
+        reply->deleteLater();
     }
 
     const QString errorString1 = extractZip(m_tempDir.filePath(QStringLiteral("dotnet-core.zip")), m_dalamudRuntimeDir.absolutePath());
@@ -289,11 +300,10 @@ QCoro::Task<bool> AssetUpdater::installRuntime()
 
         const bool shouldContinue = co_await qCoro(&m_launcher, &LauncherCore::dalamudDecided);
         co_return shouldContinue;
-    } else {
-        Utility::writeVersion(m_dalamudRuntimeDir.absoluteFilePath(QStringLiteral("runtime.ver")), m_remoteRuntimeVersion);
-
-        co_return true;
     }
+    Utility::writeVersion(m_dalamudRuntimeDir.absoluteFilePath(QStringLiteral("runtime.ver")), m_remoteRuntimeVersion);
+
+    co_return true;
 }
 
 QUrl AssetUpdater::dalamudVersionManifestUrl() const

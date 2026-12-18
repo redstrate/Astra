@@ -95,8 +95,10 @@ QCoro::Task<bool> SquareEnixLogin::checkGateStatus() const
     const QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
     if (document.isEmpty()) {
         Q_EMIT m_launcher.loginError(i18n("An error occurred when checking login gate status:\n\n%1", reply->errorString()));
+        reply->deleteLater();
         co_return false;
     }
+    reply->deleteLater();
 
     const bool isGateOpen = !document.isEmpty() && document.object()["status"_L1].toInt() != 0;
 
@@ -133,12 +135,13 @@ QCoro::Task<bool> SquareEnixLogin::checkLoginStatus() const
 
     if (isGateOpen) {
         qInfo(ASTRA_LOG) << "Login is open!";
+        reply->deleteLater();
         co_return true;
-    } else {
-        qInfo(ASTRA_LOG) << "Login is closed!";
-        Q_EMIT m_launcher.loginError(i18n("The login gate is closed, the game may be under maintenance.\n\n%1", reply->errorString()));
-        co_return false;
     }
+    qInfo(ASTRA_LOG) << "Login is closed!";
+    Q_EMIT m_launcher.loginError(i18n("The login gate is closed, the game may be under maintenance.\n\n%1", reply->errorString()));
+    reply->deleteLater();
+    co_return false;
 }
 
 QCoro::Task<bool> SquareEnixLogin::checkBootUpdates()
@@ -174,6 +177,7 @@ QCoro::Task<bool> SquareEnixLogin::checkBootUpdates()
 
     if (reply->error() == QNetworkReply::NoError) {
         const QString patchList = QString::fromUtf8(reply->readAll());
+        reply->deleteLater();
         if (!patchList.isEmpty()) {
             qDebug(ASTRA_LOG) << "Boot patch list:" << patchList;
 
@@ -209,6 +213,7 @@ QCoro::Task<bool> SquareEnixLogin::checkBootUpdates()
     } else {
         qWarning(ASTRA_LOG) << "Unknown error when verifying boot files:" << reply->errorString();
         Q_EMIT m_launcher.loginError(i18n("Unknown error when verifying boot files.\n\n%1", reply->errorString()));
+        reply->deleteLater();
         co_return false;
     }
 
@@ -260,6 +265,8 @@ QCoro::Task<std::optional<SquareEnixLogin::StoredInfo>> SquareEnixLogin::getStor
     m_username = m_info->username;
 
     const QString str = QString::fromUtf8(reply->readAll());
+    reply->deleteLater();
+
     const static QRegularExpression re(QStringLiteral(R"lit(\t<\s*input .* name="_STORED_" value="(?<stored>.*)">)lit"));
     const QRegularExpressionMatch match = re.match(str);
     if (match.hasMatch()) {
@@ -306,6 +313,7 @@ QCoro::Task<bool> SquareEnixLogin::loginOAuth()
     co_await reply;
 
     const QString str = QString::fromUtf8(reply->readAll());
+    reply->deleteLater();
 
     const static QRegularExpression re(QStringLiteral(R"lit(window.external.user\("login=auth,ok,(?<launchParams>.*)\);)lit"));
     const QRegularExpressionMatch match = re.match(str);
@@ -384,6 +392,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
 
         if (!patchUniqueId.isEmpty()) {
             const QString body = QString::fromUtf8(reply->readAll());
+            reply->deleteLater();
 
             if (!body.isEmpty()) {
                 qDebug(ASTRA_LOG) << "Game patch list:" << body;
@@ -436,6 +445,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
         } else {
             Q_EMIT m_launcher.loginError(i18n("Unknown error when registering the session."));
         }
+        reply->deleteLater();
     }
 
     co_return false;

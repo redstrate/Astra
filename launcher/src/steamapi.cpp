@@ -64,6 +64,7 @@ QCoro::Task<std::pair<QString, int>> SteamAPI::getTicket()
 
     const auto reply = co_await m_qnam.get(request);
     const auto ticketBytes = reply->readAll();
+    reply->deleteLater();
 
     const QJsonDocument document = QJsonDocument::fromJson(ticketBytes);
 
