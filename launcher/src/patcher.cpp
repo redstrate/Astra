@@ -81,8 +81,6 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
         auto totalSize = Utility::getDirectorySize(repoSqPackDir.absolutePath()) + Utility::getDirectorySize(repoMovieDir.absolutePath());
         if (totalSize > 0) {
             localRepositorySizes[key] = totalSize;
-        } else {
-            qCWarning(ASTRA_PATCHER) << "Failed to calculate size for" << key << ", ignoring...";
         }
     }
 
