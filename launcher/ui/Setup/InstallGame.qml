@@ -46,42 +46,13 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             id: downloadDelegate
 
-            text: i18n("Download Installer")
-            description: i18n("Download the installer from the official website.")
+            text: i18n("Install Game")
+            description: i18n("The game will be downloaded once you log in.")
             icon.name: "cloud-download"
             onClicked: page.Window.window.pageStack.layers.push(Qt.createComponent("zone.xiv.astra", "InstallProgress"), {
                 gameInstaller: LauncherCore.createInstaller(page.profile)
             })
             focus: true
-        }
-
-        FormCard.FormDelegateSeparator {
-            above: downloadDelegate
-            below: selectInstallDelegate
-        }
-
-        FormCard.FormButtonDelegate {
-            id: selectInstallDelegate
-
-            text: i18n("Select Existing Installer…")
-            description: i18n("Use this if you're offline or are unable to access the server.")
-            icon.name: "edit-find"
-
-            FileDialog {
-                id: dialog
-
-                currentFolder: StandardPaths.standardLocations(StandardPaths.DownloadLocation)[0]
-                nameFilters: [i18n("Windows executable (*.exe)")]
-
-                onAccepted: {
-                    const url = decodeURI(selectedFile.toString().replace("file://", ""));
-                    page.Window.window.pageStack.layers.push(Qt.createComponent("zone.xiv.astra", "InstallProgress"), {
-                        gameInstaller: LauncherCore.createInstallerFromExisting(page.profile, url)
-                    });
-                }
-            }
-
-            onClicked: dialog.open()
         }
     }
 }

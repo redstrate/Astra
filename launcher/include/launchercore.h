@@ -84,7 +84,6 @@ public:
     Q_INVOKABLE void immediatelyLaunch(Profile *profile);
 
     Q_INVOKABLE GameInstaller *createInstaller(Profile *profile);
-    Q_INVOKABLE GameInstaller *createInstallerFromExisting(Profile *profile, const QString &filePath);
     Q_INVOKABLE CompatibilityToolInstaller *createCompatInstaller();
 
     /// Fetches the avatar for @p account

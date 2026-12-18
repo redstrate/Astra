@@ -18,12 +18,6 @@ GameInstaller::GameInstaller(LauncherCore &launcher, Profile &profile, QObject *
 {
 }
 
-GameInstaller::GameInstaller(LauncherCore &launcher, Profile &profile, const QString &filePath, QObject *parent)
-    : GameInstaller(launcher, profile, parent)
-{
-    m_localInstallerPath = filePath;
-}
-
 void GameInstaller::start()
 {
     installGame();

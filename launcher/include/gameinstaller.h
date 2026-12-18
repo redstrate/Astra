@@ -17,7 +17,6 @@ class GameInstaller : public QObject
 
 public:
     GameInstaller(LauncherCore &launcher, Profile &profile, QObject *parent = nullptr);
-    GameInstaller(LauncherCore &launcher, Profile &profile, const QString &filePath, QObject *parent = nullptr);
 
     Q_INVOKABLE void start();
 
@@ -30,5 +29,4 @@ private:
 
     LauncherCore &m_launcher;
     Profile &m_profile;
-    QString m_localInstallerPath;
 };
