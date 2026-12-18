@@ -25,6 +25,12 @@
     <url type="vcs-browser">https://github.com/redstrate/astra</url>
     <launchable type="desktop-id">zone.xiv.astra.desktop</launchable>
     <releases>
+        <release version="0.9.4" date="2026-12-18">
+            <url>https://xiv.zone/software/astra/changelog/0.9.4</url>
+            <description>
+                <p>Minor bugfix release that fixes various issues seen while downloading large set of patches.</p>
+            </description>
+        </release>
         <release version="0.9.3" date="2026-12-05">
             <url>https://xiv.zone/software/astra/changelog/0.9.3</url>
             <description>
