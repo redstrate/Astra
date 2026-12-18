@@ -69,19 +69,19 @@ void Profile::readDalamudInfo()
             }
 
             m_dalamudVersion = versionString.remove("Dalamud/"_L1);
-            qInfo(ASTRA_LOG) << "Dalamud version:" << m_dalamudVersion;
+            qDebug(ASTRA_LOG) << "Dalamud version:" << m_dalamudVersion;
         }
 
         const QString dalamudAssetsVer = dalamudAssetsDir.absoluteFilePath(QStringLiteral("asset.ver"));
         if (QFile::exists(dalamudAssetsVer)) {
             m_dalamudAssetVersion = Utility::readVersion(dalamudAssetsVer).toInt();
-            qInfo(ASTRA_LOG) << "Dalamud asset version:" << m_dalamudAssetVersion;
+            qDebug(ASTRA_LOG) << "Dalamud asset version:" << m_dalamudAssetVersion;
         }
 
         const QString dalamudRuntimeVer = dalamudRuntimeDir.absoluteFilePath(QStringLiteral("runtime.ver"));
         if (QFile::exists(dalamudRuntimeVer)) {
             m_runtimeVersion = Utility::readVersion(dalamudRuntimeVer);
-            qInfo(ASTRA_LOG) << "Dalamud runtime version:" << m_runtimeVersion;
+            qDebug(ASTRA_LOG) << "Dalamud runtime version:" << m_runtimeVersion;
         }
     }
 }
@@ -95,7 +95,7 @@ void Profile::readExpansionNames()
     }
 
     if (!physis_sqpack_exists(&m_resource, "exd/exversion.exh")) {
-        qCWarning(ASTRA_LOG) << "Failed to find ExVersion sheet.";
+        qCWarning(ASTRA_LOG) << "Failed to find ExVersion sheet in" << config()->gamePath();
         return;
     }
 

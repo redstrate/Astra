@@ -20,7 +20,7 @@ void AccountManager::load()
     for (const auto &id : config->groupList()) {
         if (id.startsWith("account-"_L1)) {
             const QString uuid = QString(id).remove("account-"_L1);
-            qInfo(ASTRA_LOG) << "Loading account" << uuid;
+            qDebug(ASTRA_LOG) << "Loading account" << uuid;
 
             const auto account = new Account(uuid, this);
             m_accounts.append(account);

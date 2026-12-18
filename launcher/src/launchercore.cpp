@@ -483,8 +483,6 @@ QCoro::Task<> LauncherCore::fetchNews()
         co_return;
     }
 
-    qInfo(ASTRA_LOG) << "Fetching news...";
-
     QUrlQuery query;
     query.addQueryItem(QStringLiteral("lang"), QStringLiteral("en-us"));
     query.addQueryItem(QStringLiteral("media"), QStringLiteral("pcapp"));
