@@ -182,6 +182,7 @@ void LauncherCore::fetchAvatar(Account *account)
         const auto reply = mgr()->get(request);
         connect(reply, &QNetworkReply::finished, [this, filename, reply, account] {
             const QString document = QString::fromUtf8(reply->readAll());
+            reply->deleteLater();
             if (!document.isEmpty()) {
                 const static QRegularExpression re(
                     QStringLiteral(R"lit(<div\s[^>]*class=["|']frame__chara__face["|'][^>]*>\s*<img\s[&>]*src=["|']([^"']*))lit"));
@@ -203,6 +204,7 @@ void LauncherCore::fetchAvatar(Account *account)
                         } else {
                             qCWarning(ASTRA_LOG) << "Could not open" << file.fileName() << "for writing:" << file.errorString();
                         }
+                        avatarReply->deleteLater();
 
                         account->setAvatarUrl(QStringLiteral("file:///%1").arg(filename));
                     });
@@ -559,6 +561,9 @@ QCoro::Task<> LauncherCore::fetchNews()
     const auto document = QJsonDocument::fromJson(headlineReply->readAll());
     const auto bannerDocument = QJsonDocument::fromJson(bannerReply->readAll());
 
+    headlineReply->deleteLater();
+    bannerReply->deleteLater();
+
     const auto headline = new Headline(this);
     if (document.isEmpty() && bannerDocument.isEmpty()) {
         headline->failedToLoad = true;
@@ -686,6 +691,7 @@ QCoro::Task<> LauncherCore::beginAutoConfiguration(Account *account, QString url
 
     const QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
     const QJsonObject obj = document.object();
+    reply->deleteLater();
 
     account->config()->setGamePatchServer(obj["game_patch_server"_L1].toString());
     account->config()->setBootPatchServer(obj["boot_patch_server"_L1].toString());
