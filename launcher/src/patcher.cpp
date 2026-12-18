@@ -173,14 +173,12 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
             Utility::printRequest(QStringLiteral("GET"), patchRequest);
 
             auto patchReply = m_launcher.mgr()->get(patchRequest);
-
             connect(patchReply, &QNetworkReply::downloadProgress, this, [this, i](const int received, const int total) {
                 Q_UNUSED(total)
                 updateDownloadProgress(i, received);
             });
 
             connect(patchReply, &QNetworkReply::readyRead, this, [tempPatchPath, patchReply] {
-                // TODO: don't open the file each time we receive data
                 QFile file(tempPatchPath);
                 if (file.open(QIODevice::WriteOnly | QIODevice::Append)) {
                     file.write(patchReply->readAll());
@@ -189,16 +187,23 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
                 }
             });
 
-            synchronizer.addFuture(QtFuture::connect(patchReply, &QNetworkReply::finished).then([this, i, patchPath, tempPatchPath] {
-                qDebug(ASTRA_PATCHER) << "Downloaded to" << patchPath;
+            synchronizer.addFuture(QtFuture::connect(patchReply, &QNetworkReply::finished).then([this, i, patchPath, tempPatchPath, patchReply] {
+                if (patchReply->error() == QNetworkReply::NoError) {
+                    qDebug(ASTRA_PATCHER) << "Downloaded to" << patchPath;
 
-                QDir().rename(tempPatchPath, patchPath);
+                    QDir().rename(tempPatchPath, patchPath);
 
-                QMutexLocker locker(&m_patchesMutex);
-                m_finishedPatches++;
-                m_patchQueue[i].downloaded = true;
+                    QMutexLocker locker(&m_patchesMutex);
+                    m_finishedPatches++;
+                    m_patchQueue[i].downloaded = true;
 
-                updateMessage();
+                    updateMessage();
+                } else {
+                    qWarning(ASTRA_PATCHER) << "Failed to download patch" << patchReply->url() << patchReply->errorString();
+                    Q_EMIT m_launcher.miscError(i18n("Patch %1 could not be downloaded. Please check the log for more details.", m_patchQueue[i].name));
+
+                    // TODO: how to better support this failure case?
+                }
             }));
         } else {
             QMutexLocker locker(&m_patchesMutex);
