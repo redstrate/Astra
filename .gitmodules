@@ -3,7 +3,7 @@
 	url = https://github.com/paolostivanin/libcotp.git
 [submodule "external/libphysis"]
 	path = external/libphysis
-	url = ../libphysis
+	url = https://github.com/redstrate/libphysis.git
 [submodule "external/kdsingleapplication"]
 	path = external/kdsingleapplication
 	url = https://github.com/KDAB/KDSingleApplication.git
