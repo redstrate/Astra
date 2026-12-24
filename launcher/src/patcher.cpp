@@ -172,7 +172,7 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
             Utility::printRequest(QStringLiteral("GET"), patchRequest);
 
             auto patchReply = m_launcher.mgr()->get(patchRequest);
-            connect(patchReply, &QNetworkReply::downloadProgress, this, [this, i](const int received, const int total) {
+            connect(patchReply, &QNetworkReply::downloadProgress, this, [this, i](const int64_t received, const int64_t total) {
                 Q_UNUSED(total)
                 updateDownloadProgress(i, received);
             });
@@ -343,7 +343,7 @@ QString Patcher::getBaseString() const
     return i18n("FINAL FANTASY XIV Game");
 }
 
-void Patcher::updateDownloadProgress(const int index, const int received)
+void Patcher::updateDownloadProgress(const int index, const int64_t received)
 {
     QMutexLocker locker(&m_patchesMutex);
 

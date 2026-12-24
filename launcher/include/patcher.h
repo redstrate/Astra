@@ -41,7 +41,7 @@ private:
         int64_t length;
         bool isBoot;
 
-        long bytesDownloaded = 0;
+        int64_t bytesDownloaded = 0;
         bool downloaded = false;
 
         [[nodiscard]] QString getVersion() const
@@ -70,6 +70,6 @@ private:
     QMutex m_patchesMutex;
     int m_finishedPatches = 0;
 
-    void updateDownloadProgress(int index, int received);
+    void updateDownloadProgress(int index, int64_t received);
     void updateMessage();
 };
