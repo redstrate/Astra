@@ -291,8 +291,13 @@ QQC2.Control {
             FormCard.FormLinkDelegate {
                 text: i18nc("@action:button", "The Lodestone")
                 icon.name: "internet-services-symbolic"
-                // TODO: how do we link to a "worldwide" lodestone, if that even exists?
-                url: 'https://na.finalfantasyxiv.com/lodestone/'
+                url: {
+                    let lodestoneUrl = 'https://na.finalfantasyxiv.com';
+                    if (LauncherCore.currentProfile.account) {
+                        lodestoneUrl = LauncherCore.currentProfile.account.lodestoneUrl;
+                    }
+                    return lodestoneUrl + '/lodestone/';
+                }
             }
 
             FormCard.FormDelegateSeparator {}

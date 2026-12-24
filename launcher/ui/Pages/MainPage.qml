@@ -23,7 +23,13 @@ Kirigami.Page {
         Kirigami.Action {
             text: i18nc("@action:button", "Server Status")
             icon.name: "cloudstatus"
-            onTriggered: applicationWindow().openUrl('https://na.finalfantasyxiv.com/lodestone/worldstatus/')
+            onTriggered: {
+                let lodestoneUrl = 'https://na.finalfantasyxiv.com';
+                if (LauncherCore.currentProfile.account) {
+                    lodestoneUrl = LauncherCore.currentProfile.account.lodestoneUrl;
+                }
+                applicationWindow().openUrl(lodestoneUrl + '/lodestone/worldstatus/');
+            }
         },
         Kirigami.Action {
             text: i18nc("@action:menu", "Tools")
