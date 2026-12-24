@@ -291,13 +291,7 @@ QQC2.Control {
             FormCard.FormLinkDelegate {
                 text: i18nc("@action:button", "The Lodestone")
                 icon.name: "internet-services-symbolic"
-                url: {
-                    let lodestoneUrl = 'https://na.finalfantasyxiv.com';
-                    if (LauncherCore.currentProfile.account) {
-                        lodestoneUrl = LauncherCore.currentProfile.account.lodestoneUrl;
-                    }
-                    return lodestoneUrl + '/lodestone/';
-                }
+                url: LauncherCore.currentProfile.account.lodestoneUrl + '/lodestone/'
             }
 
             FormCard.FormDelegateSeparator {}
