@@ -172,7 +172,7 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
             Utility::printRequest(QStringLiteral("GET"), patchRequest);
 
             auto patchReply = m_launcher.mgr()->get(patchRequest);
-            connect(patchReply, &QNetworkReply::downloadProgress, this, [this, i](const qint64 received, const qint64 total) {
+            connect(patchReply, &QNetworkReply::downloadProgress, this, [this, i](const int64_t received, const int64_t total) {
                 Q_UNUSED(total)
                 updateDownloadProgress(i, received);
             });
