@@ -6,10 +6,6 @@ I appreciate any code contributions to Astra, whether they are bugfixes or new f
 
 Astra follows the [standard AI policy for all xiv.zone projects](https://xiv.zone/ai-policy).
 
-## What Needs Doing
-
-The current TODO list can be located [here](https://github.com/redstrate/astra). It's the best place for feature requests and bug reports.
-
 ## Where Stuff Is
 
 Everything code-wise for Astra in the [/launcher](launcher) directory. Astra follows modern Kirigami and Qt practices, meaning the frontend is written in QML and the backend is C++.
