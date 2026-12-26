@@ -17,19 +17,25 @@ plugins!
 
 ## Get It
 
-Details on where to find stable releases of Astra can be found on its [homepage](https://xiv.zone/astra/install).
-
-Newer, experimental builds are available for Windows and Linux through [GitHub Actions](https://github.com/redstrate/Astra/actions).
+Details on where to find stable releases of Astra can be found on our [homepage](https://xiv.zone/astra/install).
 
 ## Building
 
-Please refer to the [building document](BUILDING.md) for instructions on how to build Astra.
+Currently, the only documented way to build Astra is through `flatpak-builder`:
+
+```shell
+flatpak-builder build --user --install --install-deps-from=flathub zone.xiv.astra.yml
+```
+
+Other platforms may be supported, but you're on your own.
 
 ## Contributing & Support
 
 Submitting patches to help fix bugs or add functionality is always appreciated. Filing issues is good too, but I do this in my free time so please don't expect professional support.
 
-Please refer to the [contributing document](CONTRIBUTING.md) for everything you need to know to get started contributing to Astra.
+I don't plan on adding any more major features, but fixing any bugs you encounter is fine.
+
+Astra follows the [standard AI policy for all xiv.zone projects](https://xiv.zone/ai-policy): it is not allowed.
 
 ## License
 
