@@ -1,7 +1,7 @@
 # Astra
 
 Linux FFXIV launcher that supports profiles, multiple accounts and [Dalamud](https://github.com/goatcorp/Dalamud)
-plugins!
+plugins! Updates on the project can be found [on my blog](https://redstrate.com/blog/series/astra-novus-status-update/).
 
 ![Main Screenshot](https://xiv.zone/software/astra/main-screenshot.png)
 
