@@ -122,7 +122,7 @@ FormCard.FormCardPage {
         FormCard.FormComboBoxDelegate {
             id: languageDelegate
 
-            text: i18n("Language")
+            text: i18n("Game Language")
             description: i18n("The language used in the game client.")
             model: ["Japanese", "English", "German", "French"]
             currentIndex: page.account.config.language
@@ -134,6 +134,27 @@ FormCard.FormCardPage {
 
         FormCard.FormDelegateSeparator {
             above: languageDelegate
+            below: newsLanguageDelegate
+        }
+
+        FormCard.FormComboBoxDelegate {
+            id: newsLanguageDelegate
+
+            text: i18n("News Language")
+            description: i18n("The language used for the launcher news and Lodestone links.")
+            model: [i18n("Japanese"), i18n("English (North America)"), i18n("English (Europe)"), i18n("German"), i18n("French")]
+            currentIndex: page.account.config.lodestoneLanguage
+            onCurrentIndexChanged: {
+                if (page.account.config.lodestoneLanguage !== currentIndex) {
+                    page.account.config.lodestoneLanguage = currentIndex;
+                    page.account.config.save();
+                    LauncherCore.refreshNews();
+                }
+            }
+        }
+
+        FormCard.FormDelegateSeparator {
+            above: newsLanguageDelegate
             below: winePrefixPathDelegate
             visible: LauncherCore.config.showDevTools
         }

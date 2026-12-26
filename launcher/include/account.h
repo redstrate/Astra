@@ -20,6 +20,7 @@ class Account : public QObject
     Q_PROPERTY(QString avatarUrl READ avatarUrl NOTIFY avatarUrlChanged)
     Q_PROPERTY(bool needsPassword READ needsPassword NOTIFY needsPasswordChanged)
     Q_PROPERTY(bool isWinePrefixDefault READ isWinePrefixDefault NOTIFY winePrefixChanged)
+    Q_PROPERTY(QString lodestoneUrl READ lodestoneUrl NOTIFY lodestoneUrlChanged)
 
 public:
     explicit Account(const QString &key, QObject *parent = nullptr);
@@ -51,6 +52,13 @@ public:
     [[nodiscard]] bool needsPassword() const;
     bool isWinePrefixDefault() const;
 
+    /// Returns the locale used for the launcher news and banners
+    [[nodiscard]] QString newsLocale() const;
+
+    /// Returns the base URL of the Lodestone to link to
+    /// A custom Lodestone server set in the developer settings takes priority over the news language.
+    [[nodiscard]] QString lodestoneUrl() const;
+
     AccountConfig *config() const;
 
 Q_SIGNALS:
@@ -59,6 +67,7 @@ Q_SIGNALS:
     void autoConfigurationResult(const QString &title, const QString &subtitle);
     void resetConfiguration();
     void winePrefixChanged();
+    void lodestoneUrlChanged();
 
 private:
     QCoro::Task<> fetchPassword();

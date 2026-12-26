@@ -146,7 +146,7 @@ void LauncherCore::fetchAvatar(Account *account)
     if (!QFile(filename).exists()) {
         qDebug(ASTRA_LOG) << "Did not find lodestone character " << account->config()->lodestoneId() << " in cache, fetching from Lodestone.";
 
-        QUrl url = QUrl::fromUserInput(account->config()->lodestoneServer());
+        QUrl url = QUrl::fromUserInput(account->lodestoneUrl());
         url.setPath(QStringLiteral("/lodestone/character/%1").arg(account->config()->lodestoneId()));
 
         QNetworkRequest request(url);
@@ -485,8 +485,11 @@ QCoro::Task<> LauncherCore::fetchNews()
         co_return;
     }
 
+    const QString newsLocale = currentProfile()->account()->newsLocale();
+    const QString lodestoneUrl = currentProfile()->account()->lodestoneUrl();
+
     QUrlQuery query;
-    query.addQueryItem(QStringLiteral("lang"), QStringLiteral("en-us"));
+    query.addQueryItem(QStringLiteral("lang"), newsLocale);
     query.addQueryItem(QStringLiteral("media"), QStringLiteral("pcapp"));
 
     QUrl headlineUrl = QUrl::fromUserInput(currentProfile()->account()->config()->frontierServer());
@@ -500,7 +503,7 @@ QCoro::Task<> LauncherCore::fetchNews()
     headlineRequest.setRawHeader(
         QByteArrayLiteral("Referer"),
         QStringLiteral("%1/index.html?rc_lang=%2&time=%3")
-            .arg(currentProfile()->frontierUrl(), QStringLiteral("en-us"), QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd-HH")))
+            .arg(currentProfile()->frontierUrl(), newsLocale, QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd-HH")))
             .toUtf8());
     Utility::printRequest(QStringLiteral("GET"), headlineRequest);
 
@@ -508,18 +511,17 @@ QCoro::Task<> LauncherCore::fetchNews()
     co_await headlineReply;
 
     QUrl bannerUrl = QUrl::fromUserInput(currentProfile()->account()->config()->frontierServer());
-    bannerUrl.setPath(QStringLiteral("/v2/topics/%1/banner.json").arg(QStringLiteral("en-us")));
+    bannerUrl.setPath(QStringLiteral("/v2/topics/%1/banner.json").arg(newsLocale));
     bannerUrl.setQuery(query);
 
     QNetworkRequest bannerRequest(QUrl(QStringLiteral("%1&_=%3").arg(bannerUrl.toString(), QString::number(QDateTime::currentMSecsSinceEpoch()))));
     bannerRequest.setTransferTimeout();
     bannerRequest.setRawHeader(QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json, text/plain, */*"));
     bannerRequest.setRawHeader(QByteArrayLiteral("Origin"), QByteArrayLiteral("https://launcher.finalfantasyxiv.com"));
-    bannerRequest.setRawHeader(
-        QByteArrayLiteral("Referer"),
-        QStringLiteral("%1/v700/index.html?rc_lang=%2&time=%3")
-            .arg(currentProfile()->frontierUrl(), QStringLiteral("en-us"), QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd-HH")))
-            .toUtf8());
+    bannerRequest.setRawHeader(QByteArrayLiteral("Referer"),
+                               QStringLiteral("%1/v700/index.html?rc_lang=%2&time=%3")
+                                   .arg(currentProfile()->frontierUrl(), newsLocale, QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd-HH")))
+                                   .toUtf8());
     Utility::printRequest(QStringLiteral("GET"), bannerRequest);
 
     auto bannerReply = mgr()->get(bannerRequest);
@@ -535,7 +537,7 @@ QCoro::Task<> LauncherCore::fetchNews()
     if (document.isEmpty() && bannerDocument.isEmpty()) {
         headline->failedToLoad = true;
     } else {
-        const auto parseNews = [](QJsonObject object) -> News {
+        const auto parseNews = [lodestoneUrl](QJsonObject object) -> News {
             News news;
             news.date = QDateTime::fromString(object["date"_L1].toString(), Qt::DateFormat::ISODate);
             news.id = object["id"_L1].toString();
@@ -543,7 +545,7 @@ QCoro::Task<> LauncherCore::fetchNews()
             news.title = object["title"_L1].toString();
 
             if (object["url"_L1].toString().isEmpty()) {
-                news.url = QUrl(QStringLiteral("https://na.finalfantasyxiv.com/lodestone/news/detail/%1").arg(news.id));
+                news.url = QUrl(QStringLiteral("%1/lodestone/news/detail/%2").arg(lodestoneUrl, news.id));
             } else {
                 news.url = QUrl(object["url"_L1].toString());
             }

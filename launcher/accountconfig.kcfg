@@ -35,6 +35,21 @@ SPDX-License-Identifier: CC0-1.0
         </choices>
         <default>English</default>
       </entry>
+      <entry key="LodestoneLanguage" type="Enum">
+        <choices>
+          <choice name="Japanese">
+          </choice>
+          <choice name="EnglishNorthAmerica">
+          </choice>
+          <choice name="EnglishEurope">
+          </choice>
+          <choice name="German">
+          </choice>
+          <choice name="French">
+          </choice>
+        </choices>
+        <default>EnglishNorthAmerica</default>
+      </entry>
       <entry key="LodestoneId" type="string">
       </entry>
       <entry key="RememberPassword" type="bool">

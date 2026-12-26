@@ -21,6 +21,8 @@ Account::Account(const QString &key, QObject *parent)
     fetchPassword();
 
     connect(m_config, &AccountConfig::WinePrefixPathChanged, this, &Account::winePrefixChanged);
+    connect(m_config, &AccountConfig::LodestoneLanguageChanged, this, &Account::lodestoneUrlChanged);
+    connect(m_config, &AccountConfig::LodestoneServerChanged, this, &Account::lodestoneUrlChanged);
 }
 
 Account::~Account()
@@ -169,6 +171,45 @@ AccountConfig *Account::config() const
 bool Account::isWinePrefixDefault() const
 {
     return m_config->winePrefixPath() == m_config->defaultWinePrefixPathValue();
+}
+
+QString Account::newsLocale() const
+{
+    switch (m_config->lodestoneLanguage()) {
+    case AccountConfig::EnumLodestoneLanguage::Japanese:
+        return QStringLiteral("ja");
+    case AccountConfig::EnumLodestoneLanguage::EnglishEurope:
+        return QStringLiteral("en-gb");
+    case AccountConfig::EnumLodestoneLanguage::German:
+        return QStringLiteral("de");
+    case AccountConfig::EnumLodestoneLanguage::French:
+        return QStringLiteral("fr");
+    case AccountConfig::EnumLodestoneLanguage::EnglishNorthAmerica:
+    default:
+        return QStringLiteral("en-us");
+    }
+}
+
+QString Account::lodestoneUrl() const
+{
+    // A custom server has priority over the news language
+    if (m_config->lodestoneServer() != m_config->defaultLodestoneServerValue()) {
+        return m_config->lodestoneServer();
+    }
+
+    switch (m_config->lodestoneLanguage()) {
+    case AccountConfig::EnumLodestoneLanguage::Japanese:
+        return QStringLiteral("https://jp.finalfantasyxiv.com");
+    case AccountConfig::EnumLodestoneLanguage::EnglishEurope:
+        return QStringLiteral("https://eu.finalfantasyxiv.com");
+    case AccountConfig::EnumLodestoneLanguage::German:
+        return QStringLiteral("https://de.finalfantasyxiv.com");
+    case AccountConfig::EnumLodestoneLanguage::French:
+        return QStringLiteral("https://fr.finalfantasyxiv.com");
+    case AccountConfig::EnumLodestoneLanguage::EnglishNorthAmerica:
+    default:
+        return QStringLiteral("https://na.finalfantasyxiv.com");
+    }
 }
 
 #include "moc_account.cpp"
